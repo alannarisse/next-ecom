@@ -106,7 +106,20 @@ Run `npm run catalog:validate` before committing edits. The storefront still rea
 1. Push the current app source, catalog validator, lockfile, GitHub workflow and Render Blueprint to your GitHub repository. On a pull request or push to main, check **Actions → Storefront CI** for the catalog, production build, TypeScript and HTTP health checks.
 2. In Render choose **New → Blueprint**, connect that GitHub repository and select main. Review the proposed single Free web service. Keep using the existing Railway Postgres database and its externally reachable connection URL. This pipeline does not provision or migrate a database.
 3. Enter the values prompted by the Blueprint in Render. Set NEXTAUTH_URL to the public HTTPS origin assigned to the service (correct it and redeploy if the assigned hostname differs). Add that origin followed by /api/auth/callback/google to the Google OAuth client's authorized redirect URIs.
-4. Use the publishable and secret keys from the same Stripe sandbox that holds the artworks. Register the public HTTPS /api/webhooks endpoint in that sandbox for payment_intent.succeeded and use its endpoint signing secret for STRIPE_WEBHOOK_SECRET. If the endpoint is created after the first deploy, update the secret and redeploy. Changes to the publishable key require rebuilding.
+4. Use the publishable and secret keys from the Stripe sandbox that holds the artworks. Follow [Connect Stripe to the deployed storefront](#connect-stripe-to-the-deployed-storefront) to configure payment notifications.
 5. Verify /api/health returns {"status":"ok"}, then check that the home page shows the artworks and Google sign-in returns to the Render hostname. On subsequent main pushes Render waits for GitHub checks before deploying. Inspect the commit and deploy result in Render's Events tab.
 
 The GitHub runner uses no shop credentials. The centralized Playwright suite in qa-projects still runs separately. Render Free sleeps after 15 idle minutes, so allow for a cold start when testing. Railway billing is separate.
+
+### Connect Stripe to the deployed storefront
+
+The app already handles incoming Stripe notifications at `/api/webhooks` in [pages/api/webhooks.ts](pages/api/webhooks.ts). Stripe needs the public address where it can reach that handler.
+
+1. In the Stripe Dashboard, select the sandbox named **Test mode** that contains the artwork products. Open **Workbench → Webhooks** and choose **Create an event destination** (or **Add destination**).
+2. Select **Your account**, choose the snapshot event `payment_intent.succeeded`, and select **Webhook endpoint** as the destination type.
+3. Enter the stable, publicly reachable HTTPS URL of the deployment processing your sandbox payments, followed by `/api/webhooks`. For example, if the storefront is deployed at `https://next-ecom-bay.vercel.app`, enter `https://next-ecom-bay.vercel.app/api/webhooks`. For Render, use the assigned service hostname instead. Create the destination.
+4. Open that destination in Stripe and reveal its **Signing secret**. Copy the value beginning with `whsec_`. Stripe keeps the destination URL, event selection, and signing secret here.
+5. Save a copy of the secret under the server environment variable `STRIPE_WEBHOOK_SECRET` on the host receiving those events. On **Vercel**, use **Project → Settings → Environment Variables** and select the environment serving the registered URL. On **Render**, use **Web service → Environment**. Save and redeploy.
+6. After a sandbox checkout, open the destination’s **Event deliveries** in Stripe. A successful delivery shows an HTTP 2xx response from the app.
+
+For local development, run `stripe listen --forward-to localhost:3000/api/webhooks`. Save the listener’s own `whsec_` value in the git-ignored `.env.local` as `STRIPE_WEBHOOK_SECRET` and restart the dev server. The CLI listener and the hosted destination each have their own signing secret. [Stripe webhook documentation](https://docs.stripe.com/webhooks)

@@ -31,7 +31,7 @@ export default async function Dashboard() {
       <p>Status: {order.status}</p><p>Total: {formatPrice(order.amount)}</p>
       <div className="flex flex-wrap gap-8">{order.products.map(product => <div key={product.id} className="py-2 bg-base-200">
         <h3>{product.name}</h3>
-        {product.image && <Image src={product.image} width={80} height={80} alt={product.name} />}
+        {product.image && <Image src={product.image} unoptimized={product.image.startsWith('https://files.stripe.com/')} width={80} height={80} alt={product.name} />}
         <p>Price: {formatPrice(product.unit_amount)}</p><p>Quantity: {product.quantity}</p>
       </div>)}</div>
     </article>)}
