@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "environment": {
+    "label": "Test mode",
+    "accountId": "acct_1NiO9LD1DQk0iuW3",
+    "livemode": false
+  },
+  "exportedAt": "2026-12-08T20:57:04.603Z",
+  "products": {
+    "anna-fidler-after-glow-altar-card": {
+      "productId": "prod_RNOlLlBcRsSZ4o",
+      "defaultPriceId": "price_1QUdyMD1DQk0iuW3xtf2xw3k",
+      "variants": {
+        "ANNA-FIDLER-AFTER-GLOW-ALTAR-CARD-STANDARD": {
+          "priceId": "price_1QUdyMD1DQk0iuW3xtf2xw3k"
+        }
+      },
+      "sourceMetadata": {
+        "Artist": "Anna Fidler"
+      },
+      "sourcePrices": [
+        {
+          "id": "price_1QUdyMD1DQk0iuW3xtf2xw3k",
+          "active": true,
+          "currency": "usd",
+          "unitAmount": 10000,
+          "type": "one_time",
+          "lookupKey": null,
+          "metadata": {}
+        }
+      ]
+    },
+    "bananaphone": {
+      "productId": "prod_OVRmTmqdrUG5V2",
+      "defaultPriceId": "price_1NiQt0D1DQk0iuW3eI6vh6NL",
+      "variants": {
+        "BANANAPHONE-STANDARD": {
+          "priceId": "price_1NiQt0D1DQk0iuW3eI6vh6NL"
+        }
+      },
+      "sourceMetadata": {
+        "artist": "Alanna Risse"
+      },
+      "sourcePrices": [
+        {
+          "id": "price_1NiQt0D1DQk0iuW3eI6vh6NL",
+          "active": true,
+          "currency": "usd",
+          "unitAmount": 18000,
+          "type": "one_time",
+          "lookupKey": null,
+          "metadata": {}
+        }
+      ]
+    },
+    "taste-the-diff": {
+      "productId": "prod_OVRjEboXsaHizj",
+      "defaultPriceId": "price_1NiQqDD1DQk0iuW3iMnfAeum",
+      "variants": {
+        "TASTE-THE-DIFF-STANDARD": {
+          "priceId": "price_1NiQqDD1DQk0iuW3iMnfAeum"
+        }
+      },
+      "sourceMetadata": {
+        "artist": "Alanna Risse"
+      },
+      "sourcePrices": [
+        {
+          "id": "price_1NiQqDD1DQk0iuW3iMnfAeum",
+          "active": true,
+          "currency": "usd",
+          "unitAmount": 7500,
+          "type": "one_time",
+          "lookupKey": null,
+          "metadata": {}
+        }
+      ]
+    },
+    "yantra-5": {
+      "productId": "prod_OVQZuOcxq5FTjc",
+      "defaultPriceId": "price_1NiPhxD1DQk0iuW3NdTkSHdm",
+      "variants": {
+        "YANTRA-5-STANDARD": {
+          "priceId": "price_1NiPhxD1DQk0iuW3NdTkSHdm"
+        }
+      },
+      "sourceMetadata": {
+        "artist": "Alanna Risse",
+        "features": "more information about this drawing here!"
+      },
+      "sourcePrices": [
+        {
+          "id": "price_1NiPhxD1DQk0iuW3NdTkSHdm",
+          "active": true,
+          "currency": "usd",
+          "unitAmount": 5000,
+          "type": "one_time",
+          "lookupKey": null,
+          "metadata": {}
+        }
+      ]
+    },
+    "yantra-2": {
+      "productId": "prod_OVQV6y677lQSPd",
+      "defaultPriceId": "price_1NiPepD1DQk0iuW34g1X38dL",
+      "variants": {
+        "YANTRA-2-STANDARD": {
+          "priceId": "price_1NiPepD1DQk0iuW34g1X38dL"
+        }
+      },
+      "sourceMetadata": {
+        "artist": "Alanna Risse",
+        "features": "This is a way to have additional fields with product info. You can add as many meta fields as you want. The description field is very limited."
+      },
+      "sourcePrices": [
+        {
+          "id": "price_1NiPepD1DQk0iuW34g1X38dL",
+          "active": true,
+          "currency": "usd",
+          "unitAmount": 5000,
+          "type": "one_time",
+          "lookupKey": null,
+          "metadata": {}
+        }
+      ]
+    }
+  }
+}

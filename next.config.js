@@ -1,13 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {
-    appDir: true,
-  },
   typescript: {
-    ignoreBuildErrors: true,
+    // ignoreBuildErrors: true, // Removed for safety
   },
   images: {
-    domains:['lh3.googleusercontent.com', 'files.stripe.com'],
+    domains: ['lh3.googleusercontent.com', 'files.stripe.com'],
   }
 }
 

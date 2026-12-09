@@ -15,11 +15,11 @@ module.exports = {
         accentlight: '#D0C2B0',
       },
       gridTemplateColumns: {
-        fluid: "repeat(auto-fit,minmax(20rem, 1fr))",
+        fluid: "repeat(auto-fit,minmax(min(100%, 20rem), 1fr))",
       },
       fontFamily: {
         lato: ['var(--font-lato)'],
-        playfair: ['var(--font-playfair)']
+        bubblegum: ['var(--font-bubblegum)', 'sans-serif']
       },
     },
   },

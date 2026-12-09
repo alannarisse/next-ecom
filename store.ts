@@ -67,7 +67,7 @@ export const useCartStore = create<CartState>()(
       setOnCheckout: (val) => set((state) => ({ onCheckout: val })),
       clearCart: () => set((state) => ({cart: []})),
     }),
-    {name: 'cart-store'}
+    {name: 'cart-store', partialize: (state) => ({ cart: state.cart }), merge: (saved, current) => ({ ...current, cart: (saved as { cart?: CartItem[] })?.cart || [] })}
   )
 )
 

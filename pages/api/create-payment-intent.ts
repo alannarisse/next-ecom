@@ -1,99 +1,55 @@
-import Stripe from 'stripe'
-import {NextApiRequest,NextApiResponse} from 'next'
-import {getServerSession, } from 'next-auth'
-import { authOptions } from './auth/[...nextauth]'
-import { AddCartType } from '@/types/AddCartType'
-import  prisma  from '@/util/prisma'
+import { NextApiRequest, NextApiResponse } from 'next'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/util/auth'
+import prisma from '@/util/prisma'
+import { getStripe } from '@/util/stripe'
+import { getProduct } from '@/util/catalog'
 
+type RequestedItem = { id: string; quantity: number }
 
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
-  apiVersion: '2022-11-15'
-})
-
-const calculateOrderAmount = (items: AddCartType[]) => {
-  const totalPrice = items.reduce((acc, item) => {
-    return acc + item.unit_amount! * item.quantity!
-  }, 0)
-  return totalPrice
-}
-
-export default async function handler(req:NextApiRequest,res:NextApiResponse){
-  // check if user is here
-  const userSession = await getServerSession(req,res,authOptions)
-  if(!userSession?.user){
-    res.status(403).json({message: 'not logged in'})
-    return 
-  }
-  //extract the data from the body
-  const {items,payment_intent_id} = req.body
-  console.log(items,payment_intent_id)
-
-  //create order data w prisma
-  const orderData = {
-    user: {connect: {id:userSession.user?.id}},
-    amount: calculateOrderAmount(items),
-    currency: 'usd',
-    status: 'pending',
-    paymentIntentID: payment_intent_id,
-    products: {
-      create: items.map((item) => ({
-        name: item.name,
-        description: item.description || null,
-        unit_amount: parseFloat(item.unit_amount),
-        image: item.image,
-        quantity: item.quantity
-      })),
-    },
-  }
-
-  //xheck if payment intent exists
-if(payment_intent_id){
-  const current_intent = await stripe.paymentIntents.retrieve(payment_intent_id)
-  if(current_intent){
-    const updated_intent = await stripe.paymentIntents.update(
-      payment_intent_id,
-      {amount: calculateOrderAmount(items)}
-    )
-    //fect order w product ids
-    const existing_order = await prisma.order.findFirst({
-      where: {paymentIntentID: updated_intent.id},
-      include: {products:true}
-    })
-    if(!existing_order){
-      res.status(400).json({message: 'Invalid Payment Intent'})
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ message: 'Method not allowed' }) }
+  try {
+    const session = await getServerSession(req, res, authOptions)
+    if (!session?.user?.id) return res.status(403).json({ message: 'Please sign in before checking out.' })
+    const { items, payment_intent_id, checkout_key } = req.body || {}
+    if (!Array.isArray(items) || !items.length || items.length > 100 || items.some(item =>
+      !item || typeof item.id !== 'string' || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 99
+    ) || new Set(items.map(item => item.id)).size !== items.length ||
+      (payment_intent_id && typeof payment_intent_id !== 'string') ||
+      typeof checkout_key !== 'string' || !/^[a-zA-Z0-9-]{16,64}$/.test(checkout_key)) {
+      return res.status(400).json({ message: 'The cart is invalid. Please review its items and quantities.' })
     }
-    //update existing order
-    const updated_order = await prisma.order.update({
-      where: {id: existing_order?.id},
-      data: {
-        amount: calculateOrderAmount(items),
-        products: {
-          deleteMany: {},
-          create: items.map((item) => ({
-            name: item.name,
-            description: item.description || null,
-            unit_amount: parseFloat(item.unit_amount),
-            image: item.image,
-            quantity: item.quantity
-          })),
-        },
-      },
-    })
-    res.status(200).json({paymentIntent: updated_intent})
-    return
+    // Prices, names and images always come from Stripe, never from the browser.
+    const products = await Promise.all((items as RequestedItem[]).map(async item => {
+      const product = await getProduct(item.id)
+      if (!product || product.unit_amount === null || product.unit_amount <= 0) throw new Error('UNAVAILABLE_PRODUCT')
+      return { name: product.name, description: product.description, image: product.image,
+        unit_amount: product.unit_amount, quantity: item.quantity }
+    }))
+    const amount = products.reduce((total, product) => total + product.unit_amount * product.quantity, 0)
+    if (!Number.isSafeInteger(amount) || amount < 50 || amount > 99999999) return res.status(400).json({ message: 'The order total is outside the supported range.' })
+    const stripe = getStripe()
+    if (payment_intent_id) {
+      // Check ownership before retrieving or changing another person's payment intent.
+      const existing = await prisma.order.findFirst({ where: { paymentIntentID: payment_intent_id, userId: session.user.id }, include: { products: true } })
+      if (!existing || existing.status !== 'pending') return res.status(400).json({ message: 'This checkout is no longer available. Return to your cart and try again.' })
+      const intent = await stripe.paymentIntents.retrieve(payment_intent_id)
+      if (!['requires_payment_method', 'requires_confirmation'].includes(intent.status)) return res.status(409).json({ message: 'This payment can no longer be changed.' })
+      const paymentIntent = await stripe.paymentIntents.update(payment_intent_id, { amount })
+      await prisma.order.update({ where: { id: existing.id }, data: { amount, products: { deleteMany: {}, create: products } } })
+      return res.status(200).json({ paymentIntent })
+    }
+    const paymentIntent = await stripe.paymentIntents.create({ amount, currency: 'usd', automatic_payment_methods: { enabled: true }, metadata: { userId: session.user.id } }, { idempotencyKey: `checkout:${session.user.id}:${checkout_key}` })
+    try {
+      await prisma.order.upsert({ where: { paymentIntentID: paymentIntent.id }, update: {}, create: { user: { connect: { id: session.user.id } }, amount, currency: 'usd', status: 'pending', paymentIntentID: paymentIntent.id, products: { create: products } } })
+    } catch (error) {
+      await stripe.paymentIntents.cancel(paymentIntent.id).catch(() => undefined)
+      throw error
+    }
+    return res.status(200).json({ paymentIntent })
+  } catch (error) {
+    if (error instanceof Error && error.message === 'UNAVAILABLE_PRODUCT') return res.status(400).json({ message: 'An item is no longer available. Please review your cart.' })
+    return res.status(503).json({ message: 'Checkout is temporarily unavailable. Your cart has been kept.' })
   }
-} else {
-  // create new order w prisma
-  const paymentIntent = await stripe.paymentIntents.create({
-    amount: calculateOrderAmount(items),
-    currency: 'usd',
-    automatic_payment_methods: {enabled: true},
-  })
-  orderData.paymentIntentID = paymentIntent.id
-  const newOrder = await prisma.order.create({
-    data: orderData,
-  })
-  res.status(200).json({paymentIntent})
- }
 }

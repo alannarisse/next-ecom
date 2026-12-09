@@ -8,20 +8,20 @@ import formatPrice from '@/util/PriceFormat'
 
 export default function CheckOutForm({
   clientSecret,
+  amount,
 }: {
   clientSecret: string
+  amount: number
 }){
   const stripe = useStripe()
   const elements = useElements()
   const [isLoading, setIsLoading] = useState(false)
+  const [message, setMessage] = useState('')
 
 
   const cartStore = useCartStore()
 
-  const totalPrice = cartStore.cart.reduce((acc, item) => {
-    return acc + item.unit_amount! * item.quantity!
-  }, 0)
-  const formattedPrice = formatPrice(totalPrice)
+  const formattedPrice = formatPrice(amount)
 
   useEffect(() => {
     if(!stripe){
@@ -39,21 +39,22 @@ export default function CheckOutForm({
     }
     setIsLoading(true)
 
-    stripe
-    .confirmPayment({
-      elements,
-      redirect: 'if_required',
-    })
-    .then((result) => {
-      if(!result.error){
-        cartStore.setOnCheckout('success')
-      }
-      setIsLoading(false)
-    })
+    setMessage('')
+    try {
+      const result = await stripe.confirmPayment({
+        elements, confirmParams: { return_url: `${window.location.origin}/dashboard` }, redirect: 'if_required',
+      })
+      if (result.error) setMessage(result.error.message || 'Payment failed. Please try again.')
+      else if (result.paymentIntent?.status === 'succeeded') cartStore.setOnCheckout('success')
+      else setMessage('Your payment is still processing. Check your order history shortly.')
+    } catch {
+      setMessage('Payment could not be confirmed. Check your order before retrying.')
+    } finally { setIsLoading(false) }
   }
   
   return(
     <form onSubmit={handleSubmit} id='payment-form'>
+      <p role="alert">{message}</p>
       <PaymentElement id="payment-element" options={{layout:'tabs'}} />
       <h1 className="mt-4 font-bold">Total: {formattedPrice}</h1>
       <button 

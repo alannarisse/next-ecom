@@ -1,0 +1,138 @@
+{
+  "$schema": "./products.schema.json",
+  "schemaVersion": 1,
+  "products": [
+    {
+      "key": "anna-fidler-after-glow-altar-card",
+      "name": "Anna Fidler - After Glow - Altar Card",
+      "description": "Hand Painted Altar Card by Anna Fidler Each painting measures 6x4” and is made with gouache and ink on hand-drawn grid paper.   http://annafidler.com",
+      "images": [
+        "https://files.stripe.com/links/MDB8YWNjdF8xTmlPOUxEMURRazBpdVczfGZsX3Rlc3RfZXd4aXV6MjdGNDBTc3NuRTQwb09wdDFR00xFwKvt0n"
+      ],
+      "metadata": {
+        "artist": "Anna Fidler"
+      },
+      "status": "active",
+      "variants": [
+        {
+          "sku": "ANNA-FIDLER-AFTER-GLOW-ALTAR-CARD-STANDARD",
+          "name": "Standard",
+          "options": {},
+          "price": {
+            "currency": "usd",
+            "unitAmount": 10000
+          },
+          "fulfillment": {
+            "provider": "unassigned"
+          }
+        }
+      ]
+    },
+    {
+      "key": "bananaphone",
+      "name": "Bananaphone",
+      "description": "paper maché sculpture of a bananaphone 18x18x18\"",
+      "images": [
+        "https://files.stripe.com/links/MDB8YWNjdF8xTmlPOUxEMURRazBpdVczfGZsX3Rlc3RfSmFqQWNmR1dCNW9jZVFwblJ2THBUaFJq00PxO7FSzc"
+      ],
+      "metadata": {
+        "artist": "Alanna Risse"
+      },
+      "status": "active",
+      "variants": [
+        {
+          "sku": "BANANAPHONE-STANDARD",
+          "name": "Standard",
+          "options": {},
+          "price": {
+            "currency": "usd",
+            "unitAmount": 18000
+          },
+          "fulfillment": {
+            "provider": "unassigned"
+          }
+        }
+      ]
+    },
+    {
+      "key": "taste-the-diff",
+      "name": "Taste the Diff",
+      "description": "Acrylic painting on canvas. Dimensions 10x10x1.",
+      "images": [
+        "https://files.stripe.com/links/MDB8YWNjdF8xTmlPOUxEMURRazBpdVczfGZsX3Rlc3RfRWtRdVVOeEh1QkRmWmxZQlQ1MnF3MGVM00HBTzs5Bx"
+      ],
+      "metadata": {
+        "artist": "Alanna Risse"
+      },
+      "status": "active",
+      "variants": [
+        {
+          "sku": "TASTE-THE-DIFF-STANDARD",
+          "name": "Standard",
+          "options": {},
+          "price": {
+            "currency": "usd",
+            "unitAmount": 7500
+          },
+          "fulfillment": {
+            "provider": "unassigned"
+          }
+        }
+      ]
+    },
+    {
+      "key": "yantra-5",
+      "name": "Yantra 5",
+      "description": "12x12 watercolor and ink drawing of bugs",
+      "images": [
+        "https://files.stripe.com/links/MDB8YWNjdF8xTmlPOUxEMURRazBpdVczfGZsX3Rlc3RfSjUwc3pxTTJLY3hNakF2SVJMSTBOdFpS00jHj9IDKa"
+      ],
+      "metadata": {
+        "artist": "Alanna Risse",
+        "features": "more information about this drawing here!"
+      },
+      "status": "active",
+      "variants": [
+        {
+          "sku": "YANTRA-5-STANDARD",
+          "name": "Standard",
+          "options": {},
+          "price": {
+            "currency": "usd",
+            "unitAmount": 5000
+          },
+          "fulfillment": {
+            "provider": "unassigned"
+          }
+        }
+      ]
+    },
+    {
+      "key": "yantra-2",
+      "name": "Yantra 2",
+      "description": "12x12 watercolor and ink drawing on paper",
+      "images": [
+        "https://files.stripe.com/links/MDB8YWNjdF8xTmlPOUxEMURRazBpdVczfGZsX3Rlc3RfVWxHbGMySVpUbTBHZ3V6RFVkMFM2M3Jz00uRkoWezo"
+      ],
+      "metadata": {
+        "artist": "Alanna Risse",
+        "features": "This is a way to have additional fields with product info. You can add as many meta fields as you want. The description field is very limited."
+      },
+      "status": "active",
+      "variants": [
+        {
+          "sku": "YANTRA-2-STANDARD",
+          "name": "Standard",
+          "options": {},
+          "price": {
+            "currency": "usd",
+            "unitAmount": 5000
+          },
+          "fulfillment": {
+            "provider": "unassigned"
+          }
+        }
+      ]
+    }
+  ]
+}

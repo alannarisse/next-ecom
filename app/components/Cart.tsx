@@ -23,14 +23,14 @@ export default function Cart() {
     initial={{opacity:0}}
     animate={{opacity:1}}
     exit={{opacity:0}}
-    onClick={() => cartStore.toggleCart()} className="fixed left-0 top-0 w-full h-screen bg-base-300">
-      <motion.div layout onClick={(e) => e.stopPropagation()}className="bg-base-100 absolute right-0 top-o w-full lg:w-1/3 h-screen p-12 overflow-y-scroll">
+    onClick={() => cartStore.toggleCart()} className="fixed z-50 left-0 top-0 w-full h-screen bg-base-300">
+      <motion.div layout onClick={(e) => e.stopPropagation()}className="bg-base-100 absolute right-0 top-0 w-full lg:w-1/3 h-screen p-12 overflow-y-scroll">
         {cartStore.onCheckout === 'cart' && (
-        <div onClick={() => cartStore.toggleCart()} className="absolute top-2 right-1"><IoCloseSharp /></div>
+        <button type="button" aria-label="Close shopping cart" onClick={() => cartStore.toggleCart()} className="absolute top-2 right-1"><IoCloseSharp /></button>
         )}
 
       {cartStore.onCheckout === 'checkout' && (
-        <div onClick={() => cartStore.setOnCheckout('cart')} className="absolute top-2 right-1">return to cart</div>
+        <button type="button" onClick={() => cartStore.setOnCheckout('cart')} className="absolute top-2 right-1">Return to cart</button>
         )}
         
         {cartStore.onCheckout === 'cart' && (<h1>here's your shopping list</h1>)}
@@ -60,7 +60,7 @@ export default function Cart() {
               <div className="flex gap-2">
               <h2>{item.quantity}</h2>
               
-              <button onClick={() => cartStore.removeProduct(
+              <button aria-label={`Remove one ${item.name}`} onClick={() => cartStore.removeProduct(
                 {
                 id: item.id,
                 image: item.image,
@@ -69,7 +69,7 @@ export default function Cart() {
                 quantity: item.quantity
                 })
               }><IoRemoveCircle/></button>
-              <button onClick={() => cartStore.addProduct(
+              <button aria-label={`Add one ${item.name}`} onClick={() => cartStore.addProduct(
                 {
                 id: item.id,
                 image: item.image,
@@ -97,7 +97,7 @@ export default function Cart() {
               <>
               <p>Total: {formatPrice(totalPrice)}</p>
 
-              <button 
+              <button disabled={!cartStore.cart.length}
               onClick={() => cartStore.setOnCheckout("checkout")}
               className="bg-primary mt-4 rounded-md py-2 px-4">
                 Check Out

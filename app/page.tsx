@@ -1,35 +1,15 @@
-import Stripe from "stripe"
-import Product from "./components/Product"
+import Product from './components/Product'
+import { getProducts } from '@/util/catalog'
 
-const getProducts = async() => {
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
-    apiVersion: '2022-11-15'
-  })
-  const products = await stripe.products.list()
-  const productWithPrices = await Promise.all(
-    products.data.map(async (product) => {
-      const prices = await stripe.prices.list({ product: product.id })
-      const features = product.metadata.features || ""
-      const artist = product.metadata.artist || ""
-      return {
-        id: product.id,
-        name: product.name,
-        unit_amount: prices.data[0].unit_amount,
-        image: product.images[0],
-        currency: prices.data[0].currency,
-        description: product.description,
-        metadata: { features, artist }, 
-      }
-    })
-  )
-  return productWithPrices
-}
+export const dynamic = 'force-dynamic'
+
 export default async function Home() {
-  const products = await getProducts()
-  return (
-    <main className="grid grid-cols-fluid">
-      {products.map(product => <Product {...product} key={product.id} />)}
-      
-    </main>
-  )
+  let products
+  try { products = await getProducts() }
+  catch {
+    return <main className="py-8"><h2>Products are temporarily unavailable</h2><p>The catalog could not be loaded. Please try again shortly.</p></main>
+  }
+  return <main className="grid grid-cols-fluid">
+    {products.length ? products.map(product => <Product {...product} key={product.id} />) : <p>No products are available yet.</p>}
+  </main>
 }
