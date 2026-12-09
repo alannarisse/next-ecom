@@ -1,0 +1,31 @@
+name: Storefront CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  storefront:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run catalog:validate
+      - run: npm run build
+      - run: npm run typecheck
+      - name: Smoke test production server
+        shell: bash
+        run: |
+          npm start -- --port 3000 &
+          curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 \
+            http://localhost:3000/api/health | node -e "if (JSON.parse(require('fs').readFileSync(0)).status !== 'ok') process.exit(1)"

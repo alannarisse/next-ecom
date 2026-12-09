@@ -1,0 +1,23 @@
+{
+  "$schema": "./products.schema.json",
+  "schemaVersion": 1,
+  "products": [
+    {
+      "key": "new-product",
+      "name": "Replace with your product name",
+      "description": null,
+      "images": [],
+      "metadata": {},
+      "status": "draft",
+      "variants": [
+        {
+          "sku": "NEW-PRODUCT-STANDARD",
+          "name": "Standard",
+          "options": {},
+          "price": null,
+          "fulfillment": { "provider": "unassigned" }
+        }
+      ]
+    }
+  ]
+}
