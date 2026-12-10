@@ -81,7 +81,7 @@ Customer payment and the merchant's Printful costs are separate transactions; re
 4. **Draft-only ordering:** durable order jobs, deduplication, timeout reconciliation and manual review. Test the Printful adapter entirely with fixtures first; approve any real draft writes separately.
 5. **Controlled fulfillment and cutover:** one explicitly approved real sample, payment/fulfillment verification, then gradual migration from Big Cartel. Do not disconnect the existing store early.
 
-All test code/results belong in `../qa-projects/next-ecom/`. Include mixed baskets, repeated Stripe events, provider timeouts, rate limiting, unavailable variants, stale quotes, split shipments, cancellation and refunds. No confirmed Printful orders should be created by an automated sandbox test.
+Browser tests belong in `playwright-tests/tests/`; the runner writes results under `test-results/` and `reports/`. Include mixed baskets, repeated Stripe events, provider timeouts, rate limiting, unavailable variants, stale quotes, split shipments, cancellation and refunds. No confirmed Printful orders should be created by an automated sandbox test.
 
 ## Information needed before inventory/import implementation
 

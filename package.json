@@ -10,7 +10,10 @@
     "typecheck": "tsc --noEmit",
     "auth:check": "node scripts/check-auth-config.cjs",
     "auth:check-db": "node scripts/check-auth-database.cjs",
-    "catalog:validate": "node scripts/catalog/validate.cjs"
+    "catalog:validate": "node scripts/catalog/validate.cjs",
+    "test:e2e": "playwright test",
+    "test:e2e:auth": "playwright test auth.spec.cjs",
+    "test:e2e:report": "playwright show-report reports/html"
   },
   "dependencies": {
     "@lottiefiles/react-lottie-player": "^3.5.2",
@@ -35,6 +38,7 @@
     "zustand": "^4.3.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^20.5.9",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",

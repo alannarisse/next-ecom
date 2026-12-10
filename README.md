@@ -37,16 +37,17 @@ npm run typecheck
 npm run build
 ```
 
-Browser tests and fixtures live in the independent QA workspace:
+Browser specs live in `playwright-tests/tests`, shared locators in `src/selectors` and reusable interactions in `src/actions` within that suite. From the app root run:
 
 ```bash
-cd ../qa-projects
-npm run test:next-ecom
+npm ci
+npx playwright install chromium
+npm run test:e2e
 ```
 
 That command starts a local fake Stripe API and this app on ports 3211 and 3101, uses dummy credentials and a disposable local PostgreSQL cluster on port 55439, and blocks external browser requests. PostgreSQL command-line tools (`initdb`, `pg_ctl`, and `psql`) must be on PATH. The suite prepares its own temporary schema and fixture users/sessions, then tears the cluster down. It exercises real database-backed sessions and app routes without reading/writing production services. Do not run another Next server/build in this checkout at the same time; they share `.next`.
 
-Reports are in `../qa-projects/reports/` and traces/screenshots in `../qa-projects/test-results/`. `SHOP_TEST_MODE`/`STRIPE_MOCK_PORT` only select the loopback Stripe fixture in non-production mode. They must not be set for regular development or deployment.
+Reports are in `reports/` and traces/screenshots in `test-results/`. `SHOP_TEST_MODE`/`STRIPE_MOCK_PORT` only select the loopback Stripe fixture in non-production mode. They must not be set for regular development or deployment.
 
 ## Recovery scope and remaining work
 
@@ -109,7 +110,7 @@ Run `npm run catalog:validate` before committing edits. The storefront still rea
 4. Use the publishable and secret keys from the Stripe sandbox that holds the artworks. Follow [Connect Stripe to the deployed storefront](#connect-stripe-to-the-deployed-storefront) to configure payment notifications.
 5. Verify /api/health returns {"status":"ok"}, then check that the home page shows the artworks and Google sign-in returns to the Render hostname. On subsequent main pushes Render waits for GitHub checks before deploying. Inspect the commit and deploy result in Render's Events tab.
 
-The GitHub runner uses no shop credentials. The centralized Playwright suite in qa-projects still runs separately. Render Free sleeps after 15 idle minutes, so allow for a cold start when testing. Railway billing is separate.
+The GitHub runner uses no shop credentials. The app-local Playwright suite still runs separately. Render Free sleeps after 15 idle minutes, so allow for a cold start when testing. Railway billing is separate.
 
 ### Connect Stripe to the deployed storefront
 
